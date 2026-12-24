@@ -1,3 +1,4 @@
+
 workflows:
   android-debug:
     name: Mutanawa Android Debug APK
@@ -11,19 +12,21 @@ workflows:
             gradle wrapper --gradle-version 8.9
           fi
           chmod +x gradlew
-- name: Diagnose Android build
-  script: |
-    echo "=== Repository files ==="
-    ls -la
-    echo "=== App module files ==="
-    ls -la app
-    echo "=== Root build.gradle ==="
-    cat build.gradle
-    echo "=== App build.gradle ==="
-    cat app/build.gradle
-    echo "=== Gradle projects ==="
-    ./gradlew projects --no-daemon
-    echo "=== Available app tasks ==="
-    ./gradlew :app:tasks --all --no-daemon
+
+      - name: Diagnose Android build
+        script: |
+          echo "Repository files:"
+          ls -la
+          echo "App module files:"
+          ls -la app
+          echo "Root Gradle configuration:"
+          cat build.gradle
+          echo "App Gradle configuration:"
+          cat app/build.gradle
+          echo "Gradle projects:"
+          ./gradlew projects --no-daemon
+          echo "Available app tasks:"
+          ./gradlew :app:tasks --all --no-daemon
+
     artifacts:
       - app/build/outputs/apk/debug/*.apk
