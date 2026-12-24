@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction android:key="upload_token" android:title="Device upload credential" android:restrictionType="string" android:defaultValue="" />
+    <restriction android:key="company" android:title="Company" android:restrictionType="choice" android:defaultValue="mutanawa" android:entries="@array/company_labels" android:entryValues="@array/company_values" />
+</restrictions>
