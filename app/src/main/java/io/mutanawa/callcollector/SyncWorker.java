@@ -28,7 +28,7 @@ public class SyncWorker extends Worker {
     public SyncWorker(@NonNull Context c,@NonNull WorkerParameters p){super(c,p);context=c;}
     static class BundleConfig {
         final String token,company;
-        BundleConfig(RestrictionsManager rm){android.os.Bundle b=rm==null?null:rm.getApplicationRestrictions();token=b==null?"":b.getString("upload_token","");String c=b==null?"mutanawa":b.getString("company","mutanawa");company=c.equals("afaq")?"afaq":"mutanawa";}
+        BundleConfig(RestrictionsManager rm){android.os.Bundle b=null;try{if(rm!=null)b=rm.getApplicationRestrictions();}catch(Exception ignored){}token=b==null?"":b.getString("upload_token","");String c=b==null?"mutanawa":b.getString("company","mutanawa");company="afaq".equals(c)?"afaq":"mutanawa";}
     }
     static class Store extends SQLiteOpenHelper {
         Store(Context c){super(c,"fetchch_pending.db",null,1);}
@@ -69,7 +69,10 @@ public class SyncWorker extends Worker {
                 String name=c.getString(5);
                 if((name==null||name.isEmpty())&&context.checkSelfPermission(Manifest.permission.READ_CONTACTS)==PackageManager.PERMISSION_GRANTED)name=lookupName(cr,number);
                 v.put("contact_name",name==null?"":name);v.put("type",type(c.getInt(2)));v.put("time",fmt.format(new Date(c.getLong(3))));v.put("duration",Math.max(0,Math.min(604800,c.getInt(4))));
-                ContentValues seen=new ContentValues();seen.put("id",c.getLong(0));if(db.insertWithOnConflict("seen",null,seen,SQLiteDatabase.CONFLICT_IGNORE)!=-1)db.insertWithOnConflict("pending",null,v,SQLiteDatabase.CONFLICT_IGNORE);
+                ContentValues seen=new ContentValues();seen.put("id",c.getLong(0));if(db.insertWithOnConflict("seen",null,seen,SQLiteDatabase.CONFLICT_IGNORE)!=-1){
+                    long queued=db.insertWithOnConflict("pending",null,v,SQLiteDatabase.CONFLICT_IGNORE);
+                    if(queued==-1)throw new IllegalStateException("Failed to queue call record");
+                }
             }
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
